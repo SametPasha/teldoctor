@@ -2,7 +2,7 @@
 
 **Bilgisayarındaki hangi geliştirici araçlarının veri gönderdiğini gör, tek komutla kapat, istersen aynı kolaylıkla geri al.**
 
-![teldoctor taraması, kapatma ve geri alma](docs/demo.svg)
+![Her araç için bir şalter: teldoctor fix kapatır, teldoctor rollback geri açar](docs/hero.gif)
 
 [English](README.md)
 
@@ -13,6 +13,8 @@ npx teldoctor rollback   # her şeyi eski hâline getirir
 ```
 
 Node.js 18 veya üstü gerekir. Bağımlılığı ve derleme adımı yoktur.
+
+![scan, fix ve rollback komutlarının terminal çıktısı](docs/demo.svg)
 
 ## Neden güvenli?
 
