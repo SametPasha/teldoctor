@@ -1,0 +1,26 @@
+# Sends the version in package.json to npm for review. Started by hand from the Actions tab.
+# Nobody can install it until a maintainer approves it on npmjs.com with two-factor authentication.
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets npm show which commit and workflow built the package
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm test
+      # Pinned: staging needs npm 11.15 or newer.
+      - run: npm install --global npm@12.2.3
+      - run: npm stage publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
