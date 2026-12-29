@@ -172,6 +172,52 @@ test('symlinked dotfiles stay symlinks and keep their mode', posix, async () => 
   assert.equal(s.read('dots/bashrc'), 'x\n');
 });
 
+test('macOS bash: the login file the user already has stays in charge', posix, async (t) => {
+  let bash = true;
+  try { execFileSync('bash', ['-c', 'true']); } catch { bash = false; }
+  for (const name of ['.bash_profile', '.bash_login', '.profile']) {
+    const s = sandbox({ bins: ['dotnet'], files: { [name]: 'export MINE=yes\n' } });
+    s.ctx.platform = 'darwin';
+    await s.run('fix', '-y');
+    assert.match(s.read(name), /teldoctor/);
+    if (name !== '.bash_profile') assert.equal(s.exists('.bash_profile'), false);
+    if (bash) {
+      const out = execFileSync('bash', ['-lc', 'echo "$MINE $DOTNET_CLI_TELEMETRY_OPTOUT"'], { env: { PATH: process.env.PATH, HOME: s.home }, encoding: 'utf8' });
+      assert.equal(out.trim(), 'yes 1');
+    }
+    await s.run('rollback', '-y');
+    assert.equal(s.read(name), 'export MINE=yes\n');
+  }
+  if (!bash) t.diagnostic('bash is not installed');
+});
+
+test('variables that no startup file loads do not count, and fix loads them again', posix, async () => {
+  const s = sandbox({ bins: ['dotnet'], files: { [rc]: 'x\n' } });
+  await s.run('fix', '-y');
+  s.write(rc, 'x\n');
+  assert.equal(s.status('dotnet'), 'on');
+  await new Promise((r) => setTimeout(r, 5));
+  const { output } = await s.run('fix', '-y');
+  assert.doesNotMatch(output, /env\.sh/);
+  assert.match(s.read(rc), /teldoctor/);
+  assert.equal(s.status('dotnet'), 'pending');
+  await s.run('rollback', '-y', '--all');
+  assert.equal(s.read(rc), 'x\n');
+  assert.equal(s.exists('.teldoctor/env.sh'), false);
+});
+
+test('Yarn 1 has no telemetry, unless the project pins a newer Yarn', async () => {
+  const pkg = (version) => ({ 'bin/node_modules/yarn/package.json': JSON.stringify({ name: 'yarn', version }) });
+  const s = sandbox({ bins: ['yarn'], files: pkg('1.22.22') });
+  assert.equal(s.status('yarn'), 'default-off');
+  assert.match((await s.run('scan')).output, /version 1\.22\.22 has no telemetry/);
+  assert.equal((await s.run('check')).code, 0);
+  s.write('.yarnrc.yml', 'yarnPath: .yarn/releases/yarn-4.0.0.cjs\n');
+  assert.equal(s.status('yarn'), 'likely-on');
+  assert.equal(sandbox({ bins: ['yarn'], files: pkg('4.0.0') }).status('yarn'), 'likely-on');
+  assert.equal(sandbox({ bins: ['yarn'] }).status('yarn'), 'likely-on');
+});
+
 for (const shell of ['bash', 'zsh', 'fish']) {
   test(`a real ${shell} picks up the variables`, posix, async (t) => {
     try { execFileSync(shell, ['-c', 'true']); } catch { t.skip(`${shell} is not installed`); return; }

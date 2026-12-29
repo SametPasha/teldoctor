@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { findBinary, resolvePath } from './context.js';
+import { findBinary, inProject, packageVersion, resolvePath } from './context.js';
 import { readPersisted } from './shell.js';
 import * as json from './jsonc.js';
 import * as toml from './toml.js';
@@ -58,6 +58,14 @@ function detect(rule, ctx) {
   return null;
 }
 
+/** Returns the installed version if it is too old to have telemetry, otherwise null. */
+function unaffectedVersion({ unaffected }, location, ctx) {
+  if (!unaffected || !location) return null;
+  if (unaffected.unlessProjectFile && inProject(unaffected.unlessProjectFile, ctx)) return null;
+  const version = packageVersion(location, unaffected.package);
+  return version && Number.parseInt(version, 10) < unaffected.belowMajor ? version : null;
+}
+
 /** Overall status of a tool, worst control first. */
 function summarize(rule, controls) {
   if (rule.defaultOff) return 'default-off';
@@ -74,7 +82,9 @@ export function scan(rules, ctx) {
   return rules.map((rule) => {
     const location = detect(rule, ctx);
     const controls = rule.controls.map((c) => ({ control: c, ...checkControl(c, ctx, persisted) }));
-    return { rule, installed: Boolean(location), location, controls, status: summarize(rule, controls) };
+    const status = summarize(rule, controls);
+    const unaffected = ['off', 'pending'].includes(status) ? null : unaffectedVersion(rule, location, ctx);
+    return { rule, installed: Boolean(location), location, controls, unaffected, status: unaffected ? 'default-off' : status };
   });
 }
 
