@@ -24,5 +24,6 @@
     }
   ],
   "savedState": "ng analytics disable --global",
-  "note": "Angular asks before it starts collecting."
+  "note": "Off unless you agreed when the CLI asked. Check with `ng analytics info`.",
+  "defaultOff": true
 }

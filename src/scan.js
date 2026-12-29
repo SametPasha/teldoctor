@@ -68,8 +68,8 @@ function unaffectedVersion({ unaffected }, location, ctx) {
 
 /** Overall status of a tool, worst control first. */
 function summarize(rule, controls) {
-  if (rule.defaultOff) return 'default-off';
   const states = controls.map((c) => c.state);
+  if (rule.defaultOff && !states.includes('on')) return 'default-off';
   if (states.includes('error')) return 'error';
   if (states.includes('on')) return 'on';
   // The tool may remember an opt-out in its own storage, which we do not read.

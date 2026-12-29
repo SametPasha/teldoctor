@@ -17,19 +17,18 @@
           "env": "SUPABASE_TELEMETRY_DISABLED",
           "value": "1",
           "accept": [
-            "1",
-            "true"
+            "1"
           ]
         },
         {
           "env": "DO_NOT_TRACK",
           "value": "1",
           "accept": [
-            "1",
-            "true"
+            "1"
           ]
         }
       ]
     }
-  ]
+  ],
+  "savedState": "supabase telemetry disable"
 }

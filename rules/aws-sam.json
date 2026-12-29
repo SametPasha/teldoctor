@@ -17,7 +17,8 @@
           "env": "SAM_CLI_TELEMETRY",
           "value": "0",
           "accept": [
-            "0"
+            "0",
+            "false"
           ]
         }
       ]
