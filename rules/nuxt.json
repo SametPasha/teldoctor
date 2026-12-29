@@ -29,6 +29,14 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": "${XDG_CONFIG_HOME:-~}/.nuxtrc",
+          "format": "ini",
+          "key": [
+            "telemetry.enabled"
+          ],
+          "value": "false"
         }
       ]
     }

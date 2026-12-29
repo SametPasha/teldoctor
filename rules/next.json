@@ -20,6 +20,19 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/nextjs-nodejs/config.json",
+            "darwin": "~/Library/Preferences/nextjs-nodejs/config.json",
+            "win32": "${APPDATA}/nextjs-nodejs/Config/config.json"
+          },
+          "format": "json",
+          "key": [
+            "telemetry",
+            "enabled"
+          ],
+          "value": false
         }
       ]
     }

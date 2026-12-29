@@ -17,8 +17,37 @@
           "env": "HOMEBREW_NO_ANALYTICS",
           "value": "1",
           "accept": [
-            "1"
+            "1",
+            "true",
+            "yes",
+            "on",
+            "0",
+            "false"
           ]
+        },
+        {
+          "file": {
+            "darwin": "${HOMEBREW_REPOSITORY:-/opt/homebrew}/.git/config",
+            "linux": "${HOMEBREW_REPOSITORY:-/home/linuxbrew/.linuxbrew/Homebrew}/.git/config"
+          },
+          "format": "ini",
+          "key": [
+            "homebrew",
+            "analyticsdisabled"
+          ],
+          "value": "true"
+        },
+        {
+          "file": {
+            "darwin": "${HOMEBREW_REPOSITORY:-/usr/local/Homebrew}/.git/config",
+            "linux": "${HOMEBREW_REPOSITORY:-~/.linuxbrew/Homebrew}/.git/config"
+          },
+          "format": "ini",
+          "key": [
+            "homebrew",
+            "analyticsdisabled"
+          ],
+          "value": "true"
         }
       ]
     }

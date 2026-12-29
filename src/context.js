@@ -16,6 +16,18 @@ export function createContext(overrides = {}) {
   };
 }
 
+/**
+ * Reads a text file; null if it does not exist. Anything but UTF-8 is refused:
+ * decoding and writing it back would damage the characters we cannot read.
+ */
+export function readText(file) {
+  let bytes;
+  try { bytes = fs.readFileSync(file); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`${file} is not UTF-8 text`);
+  return text;
+}
+
 /** Expands "~" and "${VAR:-default}" in rule paths. Returns null if a variable is missing. */
 export function expandPath(template, ctx) {
   let missing = false;
@@ -63,6 +75,15 @@ export function inProject(file, ctx) {
   }
 }
 
+/**
+ * Folders whose programs belong to another machine: under WSL, the Windows drives; in a
+ * remote VS Code window, its "code" helper. Their settings are not in this home folder.
+ */
+function isForeign(dir, ctx) {
+  if (ctx.env.WSL_DISTRO_NAME && /^\/mnt\/[a-z](\/|$)/i.test(dir)) return true;
+  return /[\\/]remote-cli[\\/]?$/.test(dir);
+}
+
 /** Finds a binary without running it: running a tool could itself send telemetry. */
 export function findBinary(name, ctx) {
   const dirs = (ctx.env.PATH ?? ctx.env.Path ?? '').split(ctx.platform === 'win32' ? ';' : ':');
@@ -71,7 +92,7 @@ export function findBinary(name, ctx) {
     ? (ctx.env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';')
     : [''];
   for (const dir of dirs) {
-    if (!dir) continue;
+    if (!dir || isForeign(dir, ctx)) continue;
     for (const ext of exts) {
       const file = path.join(dir, name + ext);
       try {

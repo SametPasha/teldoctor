@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createContext } from '../src/context.js';
+import { PassThrough } from 'node:stream';
+import { createContext, findBinary } from '../src/context.js';
 import { loadRules, validate } from '../src/rules.js';
 import { scan } from '../src/scan.js';
 import { plan } from '../src/fix.js';
@@ -26,7 +27,7 @@ function sandbox({ bins = [], files = {}, env = {} } = {}) {
   const registry = {};
   const ctx = createContext({
     home, cwd: home,
-    env: { PATH: bin, SHELL: '/bin/bash', APPDATA: path.join(home, 'AppData'), ...env },
+    env: { PATH: bin, SHELL: '/bin/bash', APPDATA: path.join(home, 'AppData'), HOMEBREW_REPOSITORY: path.join(home, 'brew'), ...env },
     windowsEnv: { getAll: () => ({ ...registry }), set: (k, v) => { if (v === null) delete registry[k]; else registry[k] = v; } },
   });
   let output = '';
@@ -37,7 +38,14 @@ function sandbox({ bins = [], files = {}, env = {} } = {}) {
     exists: (f) => fs.existsSync(path.join(home, f)),
     write: (f, t) => fs.writeFileSync(path.join(home, f), t),
     status: (id) => scan(rules, ctx).find((r) => r.rule.id === id).status,
-    async run(...args) { output = ''; const code = await main(args, { ctx, out, input: {} }); return { code, output }; },
+    async run(...args) { return this.runWith({}, ...args); },
+    async runWith(input, ...args) {
+      output = '';
+      let errors = '';
+      const { write } = process.stderr;
+      process.stderr.write = (s) => { errors += s; return true; };
+      try { return { code: await main(args, { ctx, out, input }), output, errors }; } finally { process.stderr.write = write; }
+    },
   };
 }
 const posix = { skip: win && 'POSIX shells only' };
@@ -229,6 +237,108 @@ test('Yarn 1 has no telemetry, unless the project pins a newer Yarn', async () =
   assert.equal(s.status('yarn'), 'likely-on');
   assert.equal(sandbox({ bins: ['yarn'], files: pkg('4.0.0') }).status('yarn'), 'likely-on');
   assert.equal(sandbox({ bins: ['yarn'] }).status('yarn'), 'likely-on');
+});
+
+test('opt-outs that tools saved themselves are read', () => {
+  const win32 = process.platform === 'win32';
+  const mac = process.platform === 'darwin';
+  const dir = (linux, darwin, windows) => (win32 ? windows : mac ? darwin : linux);
+  const envPaths = (n) => dir(`.config/${n}`, `Library/Preferences/${n}`, `AppData/${n}/Config`);
+  const cases = [
+    ['astro', 'astro', `${envPaths('astro')}/config.json`, (on) => `{"telemetry":{"enabled":${on}}}`],
+    ['next', 'next', `${envPaths('nextjs-nodejs')}/config.json`, (on) => `{"telemetry":{"enabled":${on}}}`],
+    ['gatsby', 'gatsby', '.config/gatsby/config.json', (on) => `{"telemetry":{"enabled":${on}}}`],
+    ['turbo', 'turbo', `${dir('.config', 'Library/Application Support', 'AppData')}/turborepo/telemetry.json`, (on) => `{"telemetry_enabled":${on}}`],
+    ['wrangler', 'wrangler', '.wrangler/metrics.json', (on) => `{"permission":{"enabled":${on}}}`],
+    ['github-cli', 'gh', `${dir('.config/gh', '.config/gh', 'AppData/GitHub CLI')}/config.yml`, (on) => `version: 1\naliases:\n    telemetry: x\ntelemetry: ${on ? 'enabled' : 'disabled'}\n`],
+    ['azure-cli', 'az', '.azure/config', (on) => `[other]\ncollect_telemetry = ${!on}\n[core]\ncollect_telemetry = ${on ? 'yes' : 'no'}\n`],
+    ['yarn', 'yarn', '.yarnrc.yml', (on) => `enableTelemetry: ${on}\n`],
+    ['nuxt', 'nuxt', '.nuxtrc', (on) => `telemetry.enabled=${on}\n`],
+  ];
+  if (!win32) {
+    cases.push(['dvc', 'dvc', `${dir('.config', 'Library/Application Support')}/dvc/config`, (on) => `[core]\n    analytics = ${on}\n`]);
+    cases.push(['homebrew', 'brew', 'brew/.git/config', (on) => `[homebrew]\n\tanalyticsdisabled = ${!on}\n`]);
+  }
+  for (const [id, bin, file, text] of cases) {
+    assert.equal(sandbox({ bins: [bin], files: { [file]: text(false) } }).status(id), 'off', id);
+    assert.equal(sandbox({ bins: [bin], files: { [file]: text(true) } }).status(id), 'on', id);
+    assert.equal(sandbox({ bins: [bin] }).status(id), 'likely-on', id);
+  }
+  // Where the vendor lets the variable win, so do we.
+  assert.equal(sandbox({ bins: ['gh'], files: { [cases[5][2]]: 'telemetry: disabled\n' }, env: { GH_TELEMETRY: '1' } }).status('github-cli'), 'on');
+});
+
+test('files that are not UTF-8 are never rewritten', async () => {
+  const latin1 = Buffer.from('alias a=b # caf\xe9\n', 'latin1');
+  const s = sandbox({ bins: ['dotnet'], files: { [rc]: latin1, '.gemini/settings.json': Buffer.from('{"a": "\xe9"}', 'latin1'), '.codex/config.toml': '' } });
+  const { code, output } = await s.run('fix', '-y');
+  assert.equal(code, 1);
+  assert.match(output, /Skipped Gemini CLI: .*not UTF-8/);
+  if (!win) {
+    assert.match(output, /Skipped \.NET SDK: .*not UTF-8/);
+    assert.equal(s.exists('.teldoctor/env.sh'), false);
+  }
+  assert.deepEqual(fs.readFileSync(path.join(s.home, rc)), latin1);
+  assert.equal(s.status('codex'), 'off');
+});
+
+test('a fix that fails halfway undoes itself', async (t) => {
+  const s = sandbox({ files: { '.codex/config.toml': 'a = 1\n', '.gemini/settings.json': '{}' } });
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (String(to).endsWith('settings.json')) throw new Error('read-only file');
+    return rename(from, to);
+  });
+  const { code, errors } = await s.run('fix', '-y');
+  assert.equal(code, 2);
+  assert.match(errors, /read-only file\nThe changes made before this error were undone/);
+  assert.equal(s.read('.codex/config.toml'), 'a = 1\n');
+  assert.equal(listBackups(s.ctx).length, 0);
+});
+
+test('closing the prompt is a plain no', async () => {
+  const s = sandbox({ bins: ['dotnet'] });
+  const input = Object.assign(new PassThrough(), { isTTY: true });
+  setTimeout(() => input.end(), 20);
+  const { code, output, errors } = await s.runWith(input, 'fix');
+  assert.equal(code, 1);
+  assert.match(output, /Nothing was changed/);
+  assert.equal(errors, '');
+});
+
+test('tools that are not installed are not reported as on', async () => {
+  const s = sandbox();
+  const scanned = (await s.run('scan', 'terraform')).output;
+  assert.match(scanned, /Terraform +- +not installed/);
+  assert.doesNotMatch(scanned, /ON|All 0/);
+  assert.match((await s.run('fix', 'terraform', '-y')).output, /^Terraform was not found on this machine\.\n$/);
+});
+
+test('rollback refuses a tool name instead of undoing everything', async () => {
+  const s = sandbox({ bins: ['dotnet', 'gh'] });
+  await s.run('fix', '-y');
+  assert.equal((await s.run('rollback', 'dotnet', '-y')).code, 2);
+  assert.equal(s.status('dotnet'), 'pending');
+});
+
+test('next steps are commands that npx users can run', async () => {
+  assert.match((await sandbox({ bins: ['gh'] }).run()).output, /Run: teldoctor fix/);
+  assert.match((await sandbox({ bins: ['gh'], env: { npm_command: 'exec' } }).run()).output, /Run: npx teldoctor fix/);
+});
+
+test('programs of another machine are ignored', posix, (t) => {
+  const s = sandbox({ files: { 'bin/remote-cli/code': '' } });
+  fs.chmodSync(path.join(s.home, 'bin/remote-cli/code'), 0o755);
+  s.ctx.env.PATH = path.join(s.home, 'bin/remote-cli');
+  assert.equal(findBinary('code', s.ctx), null);
+  // A Windows drive cannot be faked in a sandbox, so check which folders are looked at.
+  const seen = [];
+  const { statSync } = fs;
+  t.mock.method(fs, 'statSync', (f, ...rest) => { seen.push(f); return statSync(f, ...rest); });
+  const look = (env) => { seen.length = 0; findBinary('gh', { ...s.ctx, env: { PATH: '/mnt/c/tools:/mnt/data/bin', ...env } }); return [...seen]; };
+  assert.ok(look({}).includes('/mnt/c/tools/gh'));
+  const wsl = look({ WSL_DISTRO_NAME: 'Ubuntu' });
+  assert.ok(!wsl.includes('/mnt/c/tools/gh') && wsl.includes('/mnt/data/bin/gh'));
 });
 
 for (const shell of ['bash', 'zsh', 'fish']) {

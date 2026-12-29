@@ -20,6 +20,19 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/astro/config.json",
+            "darwin": "~/Library/Preferences/astro/config.json",
+            "win32": "${APPDATA}/astro/Config/config.json"
+          },
+          "format": "json",
+          "key": [
+            "telemetry",
+            "enabled"
+          ],
+          "value": false
         }
       ]
     }

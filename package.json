@@ -1,6 +1,6 @@
 {
   "name": "teldoctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find developer tools on your machine that phone home, turn telemetry off in one command, and undo it just as easily.",
   "type": "module",
   "bin": {

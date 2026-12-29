@@ -25,12 +25,12 @@ Create `rules/<id>.json`:
 - `options` lists every documented way to opt out. `fix` applies the **first** one, so put the most narrowly scoped option first.
 - `accept` lists the values that count as opted out. Case is ignored.
 - `firstSetWins: true`: the first option that is set decides, as in GitHub CLI.
-- `savedState`: the tool's own opt-out command, if it stores the choice somewhere we do not read.
+- `savedState`: the tool's own opt-out command, if it stores the choice itself. If you can point to the vendor's source code for the file it uses, add that file as a later option so `scan` can read it. See `rules/turbo.json`.
 - `defaultOff: true`: nothing is sent unless the user agreed.
 - `unaffected`: npm package versions without telemetry. `{ "package": "yarn", "belowMajor": 2 }` reads the installed version from its `package.json`. With `unlessProjectFile`, the exception is dropped in projects that contain that file. See `rules/yarn.json`.
 - `sideEffect`: anything useful the user loses. Please do not leave this out.
 
-For a settings file, use `file`, `format` (`json` or `toml`), `key` and `value`. See `rules/vscode.json` and `rules/codex.json`. If the opt-out has no environment variable or settings key, open an issue instead.
+For a settings file, use `file`, `format` (`json`, `toml` or the read-only `ini`), `key` and `value`. See `rules/vscode.json` and `rules/codex.json`. `ini` reads `key = value` and top-level `key: value` lines; it is only for `scan`, so it cannot be the first option. If the opt-out has no environment variable or settings key, open an issue instead.
 
 ## Run the tests
 
