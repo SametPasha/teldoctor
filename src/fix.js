@@ -1,9 +1,6 @@
-import fs from 'node:fs';
-import { resolvePath } from './context.js';
+import { readText as read, resolvePath } from './context.js';
 import { editors } from './scan.js';
 import { detectShell, shellFiles, parseEnvFile, renderEnvFile, rcBlock, BEGIN, windowsEnv } from './shell.js';
-
-const read = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 
 /** Works out every change without touching anything. The first option of a control is the one we apply. */
 export function plan(results, ctx) {
@@ -40,12 +37,15 @@ export function plan(results, ctx) {
   }
 
   const changes = [...files.values()];
-  let needsNewTerminal = false;
-  if (vars.size) {
-    needsNewTerminal = true;
+  if (!vars.size) return { steps, problems, changes, needsNewTerminal: false };
+  try {
     changes.push(...(ctx.platform === 'win32' ? planWindows(vars, ctx) : planShell(vars, ctx)));
+    return { steps, problems, changes, needsNewTerminal: true };
+  } catch (e) {
+    // The startup file cannot be edited safely. Settings files can still be fixed.
+    problems.push(...steps.filter((s) => s.option.env).map((s) => ({ ...s, error: e.message })));
+    return { steps: steps.filter((s) => !s.option.env), problems, changes, needsNewTerminal: false };
   }
-  return { steps, problems, changes, needsNewTerminal };
 }
 
 function planWindows(vars, ctx) {

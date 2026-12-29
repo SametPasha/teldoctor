@@ -29,16 +29,17 @@ Needs Node.js 18 or newer. There are no dependencies and no build step: the code
 - **You see the plan first.** `fix` lists every setting and file before it asks. `--dry-run` stops there.
 - **Real undo.** `rollback` restores files byte for byte. If you edited a file after the fix, only teldoctor's change is removed and your edits stay.
 - **Your formatting survives.** Comments, order and indentation in your settings are kept. A file teldoctor cannot parse is skipped, not guessed at.
+- **All or nothing.** If a write fails halfway, the changes made before it are undone.
 
 ## Reading the result
 
 | Status | Meaning |
 | --- | --- |
 | `ON` | No opt-out found, or telemetry is explicitly enabled |
-| `ON?` | No opt-out found, but the tool can remember one in its own storage, which teldoctor does not read |
+| `ON?` | No opt-out found, but the tool can remember one in its own storage and teldoctor did not find it there |
 | `OFF*` | Opted out; takes effect in new terminals |
 | `OFF` | Opted out, off by default, or a version without telemetry |
-| `UNREADABLE` | The settings file could not be parsed |
+| `UNREADABLE` | The settings file could not be read or parsed |
 
 `ON` describes your settings. It is not proof that data was sent: a tool may skip telemetry for your version, plan or region.
 
@@ -59,6 +60,7 @@ Needs Node.js 18 or newer. There are no dependencies and no build step: the code
 - **It does not stop the data a tool needs to work.** AI tools still send your prompts to their provider.
 - **It does not cover extensions or plugins**, which can have telemetry of their own.
 - **Environment variables only reach programs started from a shell** on macOS and Linux. Apps opened from the Dock or a menu may not see them.
+- **Under WSL it covers Linux tools only.** Run it in Windows as well for the tools installed there.
 - **It does not change system-wide or company-managed settings.**
 
 Some opt-outs have side effects. For example, Terraform stops telling you about security bulletins. The plan marks these with `!`, and `--skip terraform` leaves a tool alone.

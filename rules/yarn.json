@@ -12,9 +12,22 @@
     {
       "id": "usage",
       "label": "Usage data",
+      "firstSetWins": true,
       "options": [
         {
           "env": "YARN_ENABLE_TELEMETRY",
+          "value": "0",
+          "accept": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "file": "~/.yarnrc.yml",
+          "format": "ini",
+          "key": [
+            "enableTelemetry"
+          ],
           "value": "0",
           "accept": [
             "0",

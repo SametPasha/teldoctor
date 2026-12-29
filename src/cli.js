@@ -6,6 +6,7 @@ import { loadRules } from './rules.js';
 import { scan, isExposed } from './scan.js';
 import { plan } from './fix.js';
 import { apply, listBackups, rollback } from './journal.js';
+import { detectShell } from './shell.js';
 
 const HELP = `teldoctor - find and switch off telemetry in your developer tools
 
@@ -40,7 +41,7 @@ function parseArgs(argv) {
   const flags = { '--all': 'all', '--dry-run': 'dryRun', '-y': 'yes', '--yes': 'yes', '--json': 'json', '-h': 'help', '--help': 'help', '-v': 'version', '--version': 'version' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (flags[a]) opts[flags[a]] = true;
+    if (Object.hasOwn(flags, a)) opts[flags[a]] = true;
     else if (a === '--skip') {
       if (!argv[i + 1]) throw new UsageError('--skip needs a tool name');
       opts.skip.push(...argv[++i].split(','));
@@ -54,7 +55,9 @@ export async function main(argv, { ctx = createContext(), out = process.stdout, 
   const color = out.isTTY && !ctx.env.NO_COLOR;
   const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
   const print = (s = '') => out.write(`${s}\n`);
-  const ui = { print, paint, dim: (s) => paint(2, s), bold: (s) => paint(1, s), out, input };
+  const ui = { print, paint, dim: (s) => paint(2, s), bold: (s) => paint(1, s), out, input,
+    // People who came through npx have no "teldoctor" command to run next.
+    self: ctx.env.npm_command === 'exec' ? 'npx teldoctor' : 'teldoctor' };
 
   try {
     const opts = parseArgs(argv);
@@ -64,8 +67,8 @@ export async function main(argv, { ctx = createContext(), out = process.stdout, 
       return 0;
     }
     const [command = 'scan', ...names] = opts._;
+    if (!Object.hasOwn(commands, command)) throw new UsageError(`Unknown command: ${command}`);
     const run = commands[command];
-    if (!run) throw new UsageError(`Unknown command: ${command}`);
     const all = loadRules();
     for (const n of [...names, ...opts.skip]) {
       if (!all.some((r) => r.id === n)) throw new UsageError(`Unknown tool: ${n} (see "teldoctor list")`);
@@ -79,25 +82,25 @@ export async function main(argv, { ctx = createContext(), out = process.stdout, 
 }
 
 const commands = {
-  scan({ rules, names, opts, ctx, ui }) {
-    const results = select(scan(rules, ctx), names, opts.all);
-    if (opts.json) printJson(results, ui); else printTable(results, ui);
+  scan(args) {
+    show(args);
     return 0;
   },
 
   check(args) {
-    commands.scan(args);
-    return select(scan(args.rules, args.ctx), args.names, false).some(isExposed) ? 1 : 0;
+    return show(args).some(isExposed) ? 1 : 0;
   },
 
   async fix({ rules, names, opts, ctx, ui }) {
     if (ctx.env.SUDO_USER) throw new UsageError('Run teldoctor without sudo: it changes settings for your own user.');
-    const results = select(scan(rules, ctx), names, false);
+    const selected = select(scan(rules, ctx), names, false);
+    const results = selected.filter((r) => r.installed);
+    for (const r of selected) if (!r.installed) ui.print(`${r.rule.name} was not found on this machine.`);
     const { steps, problems, changes, needsNewTerminal } = plan(results.filter(isExposed), ctx);
 
     for (const p of problems) ui.print(`${ui.paint(33, 'Skipped')} ${p.rule.name}: ${p.error}\n        By hand: ${p.rule.docs}`);
     if (!steps.length) {
-      ui.print(results.length ? 'Nothing to change.' : 'No supported tools found.');
+      if (results.length || !names.length) ui.print(results.length ? 'Nothing to change.' : 'No supported tools found.');
       return problems.length ? 1 : 0;
     }
 
@@ -118,14 +121,28 @@ const commands = {
     if (opts.dryRun) { ui.print('Dry run: nothing was changed.'); return 0; }
     if (!opts.yes && !(await confirm('Apply these changes?', ui))) { ui.print('Nothing was changed.'); return 1; }
 
-    const id = apply(changes, [...new Set(steps.map((s) => s.rule.id))], ctx);
+    let id;
+    try {
+      id = apply(changes, [...new Set(steps.map((s) => s.rule.id))], ctx);
+    } catch (e) {
+      if (!e.journal) throw e;
+      const undone = rollback(e.journal, ctx).every((r) => r.result !== 'failed');
+      throw new Error(`${e.message}\n${undone
+        ? 'The changes made before this error were undone.'
+        : `Some changes could not be undone. Fix the cause, then run: ${ui.self} rollback`}`);
+    }
     ui.print(`${ui.paint(32, 'Done.')} Backup: ${id}`);
-    if (needsNewTerminal) ui.print('Open a new terminal for the change to take effect.');
-    ui.print('Undo any time with: teldoctor rollback');
+    if (needsNewTerminal) {
+      ui.print(detectShell(ctx) === 'sh'
+        ? 'Log out and back in for the change to take effect.' // only login shells read .profile
+        : 'Open a new terminal for the change to take effect.');
+    }
+    ui.print(`Undo any time with: ${ui.self} rollback`);
     return problems.length ? 1 : 0;
   },
 
-  async rollback({ opts, ctx, ui }) {
+  async rollback({ names, opts, ctx, ui }) {
+    if (names.length) throw new UsageError('rollback undoes a whole fix, not single tools. Run it without a tool name.');
     const backups = listBackups(ctx);
     if (!backups.length) { ui.print('Nothing to undo.'); return 0; }
     const targets = (opts.all ? backups : backups.slice(-1)).reverse();
@@ -147,12 +164,13 @@ const commands = {
   },
 
   why({ rules, names, ui }) {
-    if (!names.length) throw new UsageError('Which tool? For example: teldoctor why github-cli');
+    if (!names.length) throw new UsageError(`Which tool? For example: ${ui.self} why github-cli`);
     for (const rule of rules.filter((r) => names.includes(r.id))) {
       ui.print(`${ui.bold(rule.name)}  ${ui.dim(rule.docs)}`);
       for (const c of rule.controls) {
         ui.print(`  ${c.label}, any of:`);
-        for (const o of c.options) {
+        // Files a tool saves for itself are better changed with its own command, shown below.
+        for (const o of c.options.filter((x) => x.env || !rule.savedState)) {
           ui.print(`    ${o.env ? `${o.env}=${o.value}` : `${typeof o.file === 'string' ? o.file : o.file[process.platform] ?? o.file.linux}: ${o.key.join('.')} = ${JSON.stringify(o.value)}`}`);
         }
       }
@@ -171,27 +189,35 @@ const commands = {
   },
 };
 
+function show({ rules, names, opts, ctx, ui }) {
+  const results = select(scan(rules, ctx), names, opts.all);
+  if (opts.json) printJson(results, ui); else printTable(results, ui);
+  return results;
+}
+
 function select(results, names, all) {
   if (names.length) return results.filter((r) => names.includes(r.rule.id));
   return all ? results : results.filter((r) => r.installed);
 }
 
 function printTable(results, ui) {
-  if (!results.length) { ui.print('No supported tools found. See "teldoctor list".'); return; }
+  if (!results.length) { ui.print(`No supported tools found. See "${ui.self} list".`); return; }
   const rank = Object.keys(LABEL);
-  const rows = [...results].sort((a, b) => rank.indexOf(a.status) - rank.indexOf(b.status));
+  const order = (r) => (r.installed ? rank.indexOf(r.status) : rank.length);
+  const rows = [...results].sort((a, b) => order(a) - order(b));
   const width = Math.max(...rows.map((r) => r.rule.name.length)) + 2;
   for (const r of rows) {
-    const [text, code] = LABEL[r.status];
+    const [text, code] = r.installed ? LABEL[r.status] : ['-', 2];
     ui.print(`  ${r.rule.name.padEnd(width)}${ui.paint(code, text.padEnd(12))}${ui.dim(reason(r))}`);
   }
   const exposed = rows.filter(isExposed).length;
   const installed = rows.filter((r) => r.installed).length;
+  if (!installed) return;
   ui.print();
-  if (rows.some((r) => r.status === 'likely-on')) ui.print(ui.dim('ON?   No opt-out found, but the tool may remember one in its own storage.'));
-  if (rows.some((r) => r.status === 'pending')) ui.print(ui.dim('OFF*  Takes effect in new terminals.'));
+  if (rows.some((r) => r.installed && r.status === 'likely-on')) ui.print(ui.dim('ON?   No opt-out found, but the tool may remember one in its own storage.'));
+  if (rows.some((r) => r.installed && r.status === 'pending')) ui.print(ui.dim('OFF*  Takes effect in new terminals.'));
   ui.print(exposed
-    ? `${ui.bold(`${exposed} of ${installed}`)} installed tools are not opted out. Run: teldoctor fix`
+    ? `${ui.bold(`${exposed} of ${installed}`)} installed tools are not opted out. Run: ${ui.self} fix`
     : `All ${installed} installed tools are opted out or off by default.`);
 }
 
@@ -218,10 +244,15 @@ function printJson(results, ui) {
   }, null, 2));
 }
 
-const tilde = (s, ctx) => (s.startsWith(ctx.home) ? `~${s.slice(ctx.home.length)}` : s);
+const tilde = (s, ctx) => (s.startsWith(ctx.home + path.sep) ? `~${s.slice(ctx.home.length)}` : s);
 
 async function confirm(question, ui) {
   if (!ui.input.isTTY) throw new UsageError('No terminal to ask on. Use --yes to confirm or --dry-run to preview.');
   const rl = readline.createInterface({ input: ui.input, output: ui.out });
-  try { return /^y(es)?$/i.test((await rl.question(`${question} [y/N] `)).trim()); } finally { rl.close(); }
+  // Ctrl+C and Ctrl+D close the prompt. Depending on the Node.js version, the question then rejects or never settles.
+  const closed = new Promise((resolve) => { rl.once('close', () => resolve(null)); });
+  const answer = await Promise.race([rl.question(`${question} [y/N] `).catch(() => null), closed]);
+  rl.close();
+  if (answer === null) ui.print();
+  return /^y(es)?$/i.test((answer ?? '').trim());
 }

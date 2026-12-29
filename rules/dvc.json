@@ -20,6 +20,22 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/dvc/config",
+            "darwin": "~/Library/Application Support/dvc/config",
+            "win32": "${LOCALAPPDATA}/iterative/dvc/config"
+          },
+          "format": "ini",
+          "key": [
+            "core",
+            "analytics"
+          ],
+          "value": "false",
+          "accept": [
+            "false"
+          ]
         }
       ]
     }

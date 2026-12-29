@@ -1,10 +1,12 @@
 import fs from 'node:fs';
-import { findBinary, inProject, packageVersion, resolvePath } from './context.js';
+import { findBinary, inProject, packageVersion, readText, resolvePath } from './context.js';
 import { readPersisted } from './shell.js';
 import * as json from './jsonc.js';
 import * as toml from './toml.js';
+import * as ini from './ini.js';
 
-export const editors = { json, toml };
+/** "ini" can only be read, so it never comes first in a rule. */
+export const editors = { json, toml, ini };
 
 const matches = (option, value) => (option.accept ?? [option.value])
   .some((a) => String(a).toLowerCase() === String(value).toLowerCase());
@@ -22,9 +24,8 @@ function checkOption(option, ctx, persisted) {
   const file = resolvePath(option.file, ctx);
   if (!file) return { state: 'unset' };
   let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
-    return e.code === 'ENOENT' ? { state: 'unset' } : { state: 'error', source: file, error: e.message };
-  }
+  try { text = readText(file); } catch (e) { return { state: 'error', source: file, error: e.message }; }
+  if (text === null) return { state: 'unset' };
   try {
     const hit = editors[option.format].get(text, option.key);
     if (!hit.found) return { state: 'unset' };
@@ -72,7 +73,7 @@ function summarize(rule, controls) {
   if (rule.defaultOff && !states.includes('on')) return 'default-off';
   if (states.includes('error')) return 'error';
   if (states.includes('on')) return 'on';
-  // The tool may remember an opt-out in its own storage, which we do not read.
+  // The tool may remember an opt-out in its own storage, where we did not find or do not read it.
   if (states.includes('unset')) return rule.savedState ? 'likely-on' : 'on';
   return states.includes('pending') ? 'pending' : 'off';
 }

@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
+import { readText as read } from './context.js';
 import { editors } from './scan.js';
 import { removeBlock, windowsEnv, parseEnvFile, renderEnvFile } from './shell.js';
 
 const hash = (text) => createHash('sha256').update(text).digest('hex');
-const read = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 
 /** Writes through symlinks (dotfile managers use them) and never leaves a half-written file. */
 export function writeFile(file, text) {
@@ -28,6 +28,7 @@ const backupsDir = (ctx) => path.join(ctx.stateDir, 'backups');
 /**
  * changes: [{ type: 'file', kind, path, after, edits } | { type: 'winenv', name, value, before }]
  * The full journal is on disk before the first change, so a crash can still be rolled back.
+ * If a write fails, the error carries the journal so the caller can undo the ones before it.
  */
 export function apply(changes, tools, ctx) {
   const id = `${new Date().toISOString().replace(/[:.]/g, '-')}-${randomBytes(2).toString('hex')}`;
@@ -45,11 +46,16 @@ export function apply(changes, tools, ctx) {
       beforeHash: before === null ? null : hash(before), afterHash: hash(c.after),
     };
   });
-  fs.writeFileSync(path.join(dir, 'journal.json'), JSON.stringify({ version: 1, id, tools, entries }, null, 2), { mode: 0o600 });
+  const journal = { version: 1, id, tools, entries };
+  writeFile(path.join(dir, 'journal.json'), JSON.stringify(journal, null, 2));
 
-  for (const c of changes) {
-    if (c.type === 'winenv') (ctx.windowsEnv ?? windowsEnv).set(c.name, c.value);
-    else writeFile(c.path, c.after);
+  try {
+    for (const c of changes) {
+      if (c.type === 'winenv') (ctx.windowsEnv ?? windowsEnv).set(c.name, c.value);
+      else writeFile(c.path, c.after);
+    }
+  } catch (e) {
+    throw Object.assign(e, { journal });
   }
   return id;
 }

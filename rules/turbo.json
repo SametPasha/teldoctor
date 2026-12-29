@@ -28,6 +28,18 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/turborepo/telemetry.json",
+            "darwin": "~/Library/Application Support/turborepo/telemetry.json",
+            "win32": "${APPDATA}/turborepo/telemetry.json"
+          },
+          "format": "json",
+          "key": [
+            "telemetry_enabled"
+          ],
+          "value": false
         }
       ]
     }

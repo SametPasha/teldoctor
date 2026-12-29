@@ -9,7 +9,7 @@
     ],
     "paths": [
       {
-        "linux": "~/.config/Code/User",
+        "linux": "${XDG_CONFIG_HOME:-~/.config}/Code/User",
         "darwin": "~/Library/Application Support/Code/User",
         "win32": "${APPDATA}/Code/User"
       }
@@ -23,7 +23,7 @@
       "options": [
         {
           "file": {
-            "linux": "~/.config/Code/User/settings.json",
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/Code/User/settings.json",
             "darwin": "~/Library/Application Support/Code/User/settings.json",
             "win32": "${APPDATA}/Code/User/settings.json"
           },

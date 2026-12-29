@@ -12,6 +12,7 @@
     {
       "id": "usage",
       "label": "Usage data",
+      "firstSetWins": true,
       "options": [
         {
           "env": "AZURE_CORE_COLLECT_TELEMETRY",
@@ -20,6 +21,21 @@
             "0",
             "false",
             "no"
+          ]
+        },
+        {
+          "file": "${AZURE_CONFIG_DIR:-~/.azure}/config",
+          "format": "ini",
+          "key": [
+            "core",
+            "collect_telemetry"
+          ],
+          "value": "no",
+          "accept": [
+            "0",
+            "false",
+            "no",
+            "off"
           ]
         }
       ]

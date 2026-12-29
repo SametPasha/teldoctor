@@ -12,6 +12,7 @@
     {
       "id": "usage",
       "label": "Usage data",
+      "firstSetWins": true,
       "options": [
         {
           "env": "WRANGLER_SEND_METRICS",
@@ -19,6 +20,28 @@
           "accept": [
             "false"
           ]
+        },
+        {
+          "file": "~/.wrangler/metrics.json",
+          "format": "json",
+          "key": [
+            "permission",
+            "enabled"
+          ],
+          "value": false
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/.wrangler/metrics.json",
+            "darwin": "${XDG_CONFIG_HOME:-~/Library/Preferences}/.wrangler/metrics.json",
+            "win32": "${APPDATA}/xdg.config/.wrangler/metrics.json"
+          },
+          "format": "json",
+          "key": [
+            "permission",
+            "enabled"
+          ],
+          "value": false
         }
       ]
     }

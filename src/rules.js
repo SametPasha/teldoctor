@@ -23,12 +23,14 @@ export function validate(rule, file) {
   }
   for (const control of rule.controls) {
     need(control.id && control.label && control.options?.length, 'incomplete control');
+    need(control.options[0].format !== 'ini', 'INI files are only read, so they cannot be the first option');
     for (const o of control.options) {
       if (o.env) {
         need(/^[A-Z][A-Z0-9_]*$/.test(o.env), `bad variable name "${o.env}"`);
         need(/^[A-Za-z0-9_.-]+$/.test(o.value), `bad value for ${o.env}`);
       } else {
-        need(o.file && ['json', 'toml'].includes(o.format) && o.key?.length, 'incomplete file option');
+        need(o.file && ['json', 'toml', 'ini'].includes(o.format) && o.key?.length, 'incomplete file option');
+        need(o.format !== 'ini' || o.key.length <= 2, 'INI supports [key] or [section, key] only');
         need(o.format !== 'toml' || (o.key.length === 2 && typeof o.value === 'boolean'), 'TOML supports [table, key] booleans only');
       }
     }

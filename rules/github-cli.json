@@ -24,6 +24,8 @@
             "0",
             "disabled",
             "false",
+            "no",
+            "off",
             "log"
           ]
         },
@@ -33,6 +35,44 @@
           "accept": [
             "1",
             "true"
+          ]
+        },
+        {
+          "file": "${GH_CONFIG_DIR}/config.yml",
+          "format": "ini",
+          "key": [
+            "telemetry"
+          ],
+          "value": "disabled",
+          "accept": [
+            "",
+            "0",
+            "disabled",
+            "false",
+            "no",
+            "off",
+            "log"
+          ]
+        },
+        {
+          "file": {
+            "linux": "${XDG_CONFIG_HOME:-~/.config}/gh/config.yml",
+            "darwin": "${XDG_CONFIG_HOME:-~/.config}/gh/config.yml",
+            "win32": "${APPDATA}/GitHub CLI/config.yml"
+          },
+          "format": "ini",
+          "key": [
+            "telemetry"
+          ],
+          "value": "disabled",
+          "accept": [
+            "",
+            "0",
+            "disabled",
+            "false",
+            "no",
+            "off",
+            "log"
           ]
         }
       ]
