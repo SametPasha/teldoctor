@@ -23,6 +23,8 @@
     "privacy",
     "opt-out",
     "do-not-track",
+    "disable-telemetry",
+    "analytics",
     "cli",
     "developer-tools"
   ],

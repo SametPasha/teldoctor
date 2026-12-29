@@ -2,11 +2,13 @@
 
 **See which developer tools on your machine phone home. Turn it off in one command. Undo it just as easily.**
 
-![teldoctor scanning a machine, opting out, and rolling back](docs/demo.svg)
+![A panel with one switch per developer tool: teldoctor fix turns them off, teldoctor rollback turns them back on](docs/hero.gif)
 
-[Türkçe](README.tr.md)
+[![CI](https://github.com/SametPasha/teldoctor/actions/workflows/ci.yml/badge.svg)](https://github.com/SametPasha/teldoctor/actions/workflows/ci.yml) · [Türkçe](README.tr.md)
 
 Most developer tools have a telemetry opt-out, but each one hides it somewhere else: an environment variable, a JSON setting, a TOML table. teldoctor knows where they are, applies them for your whole user account, and keeps a backup of every file it touches.
+
+The list keeps growing: GitHub CLI, for example, [started sending usage data by default in v2.91.0](https://github.blog/changelog/2026-04-22-github-cli-opt-out-usage-telemetry).
 
 ## Quick start
 
@@ -17,6 +19,8 @@ npx teldoctor rollback   # put everything back
 ```
 
 Needs Node.js 18 or newer. There are no dependencies and no build step: the code in this repository is the code that runs.
+
+![Terminal output of scan, fix and rollback](docs/demo.svg)
 
 ## What makes it safe to run
 
