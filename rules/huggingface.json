@@ -1,0 +1,38 @@
+{
+  "id": "huggingface",
+  "name": "Hugging Face Hub",
+  "category": "data",
+  "docs": "https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables",
+  "detect": {
+    "bins": [
+      "hf",
+      "huggingface-cli"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "HF_HUB_DISABLE_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "on",
+            "true",
+            "yes"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

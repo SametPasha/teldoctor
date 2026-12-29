@@ -1,0 +1,41 @@
+{
+  "id": "github-cli",
+  "name": "GitHub CLI",
+  "category": "git",
+  "docs": "https://cli.github.com/telemetry",
+  "detect": {
+    "bins": [
+      "gh"
+    ]
+  },
+  "savedState": "gh config set telemetry disabled",
+  "note": "Telemetry was added in v2.91.0. Extensions and Copilot CLI are separate.",
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "firstSetWins": true,
+      "options": [
+        {
+          "env": "GH_TELEMETRY",
+          "value": "false",
+          "accept": [
+            "",
+            "0",
+            "disabled",
+            "false",
+            "log"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

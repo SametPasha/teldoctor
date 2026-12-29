@@ -1,0 +1,27 @@
+{
+  "id": "aws-cdk",
+  "name": "AWS CDK CLI",
+  "category": "cloud",
+  "docs": "https://docs.aws.amazon.com/cdk/v2/guide/cli-telemetry.html",
+  "detect": {
+    "bins": [
+      "cdk"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "CDK_DISABLE_CLI_TELEMETRY",
+          "value": "true",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

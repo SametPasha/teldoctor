@@ -1,0 +1,41 @@
+# Contributing
+
+## Add a tool
+
+Create `rules/<id>.json`:
+
+```json
+{
+  "id": "example",
+  "name": "Example CLI",
+  "category": "cloud",
+  "docs": "https://example.com/docs/telemetry",
+  "detect": { "bins": ["example"] },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [{ "env": "EXAMPLE_TELEMETRY_DISABLED", "value": "1", "accept": ["1", "true"] }]
+    }
+  ]
+}
+```
+
+- `docs` must be the vendor's own page or source code. Rules without one are not accepted.
+- `options` lists every documented way to opt out. `fix` applies the **first** one, so put the most narrowly scoped option first.
+- `accept` lists the values that count as opted out. Case is ignored.
+- `firstSetWins: true`: the first option that is set decides, as in GitHub CLI.
+- `savedState`: the tool's own opt-out command, if it stores the choice somewhere we do not read.
+- `defaultOff: true`: nothing is sent unless the user agreed.
+- `sideEffect`: anything useful the user loses. Please do not leave this out.
+
+For a settings file, use `file`, `format` (`json` or `toml`), `key` and `value`. See `rules/vscode.json` and `rules/codex.json`. If the opt-out has no environment variable or settings key, open an issue instead.
+
+## Run the tests
+
+```sh
+npm test
+node bin/teldoctor.js fix --dry-run
+```
+
+Please keep the project free of dependencies, network requests and calls to the tools it detects.

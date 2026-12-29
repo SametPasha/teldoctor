@@ -1,0 +1,35 @@
+{
+  "id": "supabase",
+  "name": "Supabase CLI",
+  "category": "cloud",
+  "docs": "https://supabase.com/docs/guides/local-development/cli/getting-started#telemetry",
+  "detect": {
+    "bins": [
+      "supabase"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "SUPABASE_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

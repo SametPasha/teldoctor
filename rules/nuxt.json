@@ -1,0 +1,29 @@
+{
+  "id": "nuxt",
+  "name": "Nuxt",
+  "category": "web",
+  "docs": "https://github.com/nuxt/telemetry",
+  "detect": {
+    "bins": [
+      "nuxt",
+      "nuxi"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "NUXT_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "npx nuxt telemetry disable"
+}

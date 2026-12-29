@@ -1,0 +1,14 @@
+{
+  "id": "go",
+  "name": "Go toolchain",
+  "category": "runtime",
+  "docs": "https://go.dev/doc/telemetry",
+  "detect": {
+    "bins": [
+      "go"
+    ]
+  },
+  "defaultOff": true,
+  "note": "Data stays on your machine unless you ran `go telemetry on`. Use `go telemetry off` to stop local collection too.",
+  "controls": []
+}

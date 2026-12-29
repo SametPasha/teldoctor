@@ -1,0 +1,27 @@
+{
+  "id": "storybook",
+  "name": "Storybook",
+  "category": "web",
+  "docs": "https://storybook.js.org/docs/configure/telemetry",
+  "detect": {
+    "bins": [
+      "storybook"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "STORYBOOK_DISABLE_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

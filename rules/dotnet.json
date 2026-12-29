@@ -1,0 +1,27 @@
+{
+  "id": "dotnet",
+  "name": ".NET SDK",
+  "category": "runtime",
+  "docs": "https://learn.microsoft.com/dotnet/core/tools/telemetry",
+  "detect": {
+    "bins": [
+      "dotnet"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "DOTNET_CLI_TELEMETRY_OPTOUT",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

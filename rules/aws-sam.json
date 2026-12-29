@@ -1,0 +1,26 @@
+{
+  "id": "aws-sam",
+  "name": "AWS SAM CLI",
+  "category": "cloud",
+  "docs": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-telemetry.html",
+  "detect": {
+    "bins": [
+      "sam"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "SAM_CLI_TELEMETRY",
+          "value": "0",
+          "accept": [
+            "0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "yarn",
+  "name": "Yarn (2+)",
+  "category": "package",
+  "docs": "https://yarnpkg.com/advanced/telemetry",
+  "detect": {
+    "bins": [
+      "yarn"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "YARN_ENABLE_TELEMETRY",
+          "value": "0",
+          "accept": [
+            "0",
+            "false"
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Yarn 1.x is not affected.",
+  "savedState": "yarn config set --home enableTelemetry 0"
+}

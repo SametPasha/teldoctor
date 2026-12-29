@@ -1,0 +1,27 @@
+{
+  "id": "streamlit",
+  "name": "Streamlit",
+  "category": "data",
+  "docs": "https://docs.streamlit.io/develop/api-reference/configuration/config.toml",
+  "detect": {
+    "bins": [
+      "streamlit"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "STREAMLIT_BROWSER_GATHER_USAGE_STATS",
+          "value": "false",
+          "accept": [
+            "0",
+            "false"
+          ]
+        }
+      ]
+    }
+  ]
+}

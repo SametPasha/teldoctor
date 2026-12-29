@@ -1,0 +1,42 @@
+{
+  "id": "prisma",
+  "name": "Prisma CLI",
+  "category": "web",
+  "docs": "https://www.prisma.io/docs/cli/environment-variables",
+  "detect": {
+    "bins": [
+      "prisma"
+    ]
+  },
+  "note": "CHECKPOINT_DISABLE covers versions 6 and 7, PRISMA_DISABLE_TELEMETRY covers version 8.",
+  "controls": [
+    {
+      "id": "v7",
+      "label": "Version checks (v6-7)",
+      "options": [
+        {
+          "env": "CHECKPOINT_DISABLE",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v8",
+      "label": "Usage data (v8)",
+      "options": [
+        {
+          "env": "PRISMA_DISABLE_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "gcloud",
+  "name": "Google Cloud CLI",
+  "category": "cloud",
+  "docs": "https://cloud.google.com/sdk/docs/usage-statistics",
+  "detect": {
+    "bins": [
+      "gcloud"
+    ]
+  },
+  "defaultOff": true,
+  "note": "Off unless you agreed during installation. Check with `gcloud config get disable_usage_reporting`.",
+  "controls": []
+}

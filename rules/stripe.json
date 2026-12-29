@@ -1,0 +1,27 @@
+{
+  "id": "stripe",
+  "name": "Stripe CLI",
+  "category": "cloud",
+  "docs": "https://docs.stripe.com/cli/telemetry",
+  "detect": {
+    "bins": [
+      "stripe"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "STRIPE_CLI_TELEMETRY_OPTOUT",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

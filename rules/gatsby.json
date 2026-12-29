@@ -1,0 +1,28 @@
+{
+  "id": "gatsby",
+  "name": "Gatsby",
+  "category": "web",
+  "docs": "https://www.gatsbyjs.com/docs/telemetry/",
+  "detect": {
+    "bins": [
+      "gatsby"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "GATSBY_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "gatsby telemetry --disable"
+}

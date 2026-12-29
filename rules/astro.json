@@ -1,0 +1,28 @@
+{
+  "id": "astro",
+  "name": "Astro",
+  "category": "web",
+  "docs": "https://docs.astro.build/en/reference/cli-reference/#astro-telemetry",
+  "detect": {
+    "bins": [
+      "astro"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "ASTRO_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "npx astro telemetry disable"
+}

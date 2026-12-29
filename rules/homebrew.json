@@ -1,0 +1,27 @@
+{
+  "id": "homebrew",
+  "name": "Homebrew",
+  "category": "package",
+  "docs": "https://docs.brew.sh/Analytics",
+  "detect": {
+    "bins": [
+      "brew"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "HOMEBREW_NO_ANALYTICS",
+          "value": "1",
+          "accept": [
+            "1"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "brew analytics off"
+}

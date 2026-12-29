@@ -1,0 +1,28 @@
+{
+  "id": "powershell",
+  "name": "PowerShell 7",
+  "category": "runtime",
+  "docs": "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_telemetry",
+  "detect": {
+    "bins": [
+      "pwsh"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "POWERSHELL_TELEMETRY_OPTOUT",
+          "value": "1",
+          "accept": [
+            "1",
+            "true",
+            "yes"
+          ]
+        }
+      ]
+    }
+  ]
+}

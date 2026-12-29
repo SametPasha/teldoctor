@@ -1,0 +1,29 @@
+{
+  "id": "azure-cli",
+  "name": "Azure CLI",
+  "category": "cloud",
+  "docs": "https://learn.microsoft.com/en-us/cli/azure/azure-cli-configuration",
+  "detect": {
+    "bins": [
+      "az"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "AZURE_CORE_COLLECT_TELEMETRY",
+          "value": "0",
+          "accept": [
+            "0",
+            "false",
+            "no"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "az config set core.collect_telemetry=no"
+}

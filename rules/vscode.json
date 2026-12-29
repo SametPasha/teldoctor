@@ -1,0 +1,39 @@
+{
+  "id": "vscode",
+  "name": "VS Code",
+  "category": "editor",
+  "docs": "https://code.visualstudio.com/docs/configure/telemetry",
+  "detect": {
+    "bins": [
+      "code"
+    ],
+    "paths": [
+      {
+        "linux": "~/.config/Code/User",
+        "darwin": "~/Library/Application Support/Code/User",
+        "win32": "${APPDATA}/Code/User"
+      }
+    ]
+  },
+  "note": "Extensions can collect their own data; this setting does not control them.",
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage, error and crash data",
+      "options": [
+        {
+          "file": {
+            "linux": "~/.config/Code/User/settings.json",
+            "darwin": "~/Library/Application Support/Code/User/settings.json",
+            "win32": "${APPDATA}/Code/User/settings.json"
+          },
+          "format": "json",
+          "key": [
+            "telemetry.telemetryLevel"
+          ],
+          "value": "off"
+        }
+      ]
+    }
+  ]
+}

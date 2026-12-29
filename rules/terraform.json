@@ -1,0 +1,28 @@
+{
+  "id": "terraform",
+  "name": "Terraform",
+  "category": "infra",
+  "docs": "https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks",
+  "detect": {
+    "bins": [
+      "terraform"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Version and security checks",
+      "options": [
+        {
+          "env": "CHECKPOINT_DISABLE",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "sideEffect": "Terraform will no longer tell you about new versions or security bulletins."
+}

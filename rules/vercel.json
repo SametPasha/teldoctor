@@ -1,0 +1,28 @@
+{
+  "id": "vercel",
+  "name": "Vercel CLI",
+  "category": "cloud",
+  "docs": "https://vercel.com/docs/cli/about-telemetry",
+  "detect": {
+    "bins": [
+      "vercel"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "VERCEL_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "vercel telemetry disable"
+}

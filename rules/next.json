@@ -1,0 +1,28 @@
+{
+  "id": "next",
+  "name": "Next.js",
+  "category": "web",
+  "docs": "https://nextjs.org/telemetry",
+  "detect": {
+    "bins": [
+      "next"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "NEXT_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "npx next telemetry disable"
+}

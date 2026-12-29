@@ -1,0 +1,27 @@
+{
+  "id": "wrangler",
+  "name": "Cloudflare Wrangler",
+  "category": "cloud",
+  "docs": "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+  "detect": {
+    "bins": [
+      "wrangler"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "WRANGLER_SEND_METRICS",
+          "value": "false",
+          "accept": [
+            "false"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "wrangler telemetry disable"
+}

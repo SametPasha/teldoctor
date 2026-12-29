@@ -1,0 +1,96 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code",
+  "category": "ai",
+  "docs": "https://code.claude.com/docs/en/data-usage",
+  "detect": {
+    "bins": [
+      "claude"
+    ],
+    "paths": [
+      "${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json"
+    ]
+  },
+  "sideEffect": "Also turns off feature flags, which can make Remote Control unavailable.",
+  "note": "Usage metrics are off by default on Bedrock, Vertex and Foundry. Error reports are only sent for some subscription sign-ins.",
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage metrics",
+      "options": [
+        {
+          "file": "${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json",
+          "format": "json",
+          "key": [
+            "env",
+            "DISABLE_TELEMETRY"
+          ],
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DISABLE_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "label": "Error reports",
+      "options": [
+        {
+          "file": "${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json",
+          "format": "json",
+          "key": [
+            "env",
+            "DISABLE_ERROR_REPORTING"
+          ],
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DISABLE_ERROR_REPORTING",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

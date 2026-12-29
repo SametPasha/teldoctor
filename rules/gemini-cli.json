@@ -1,0 +1,31 @@
+{
+  "id": "gemini-cli",
+  "name": "Gemini CLI",
+  "category": "ai",
+  "docs": "https://geminicli.com/docs/reference/configuration/",
+  "detect": {
+    "bins": [
+      "gemini"
+    ],
+    "paths": [
+      "~/.gemini/settings.json"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage statistics",
+      "options": [
+        {
+          "file": "~/.gemini/settings.json",
+          "format": "json",
+          "key": [
+            "privacy",
+            "usageStatisticsEnabled"
+          ],
+          "value": false
+        }
+      ]
+    }
+  ]
+}

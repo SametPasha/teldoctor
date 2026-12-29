@@ -1,0 +1,35 @@
+{
+  "id": "railway",
+  "name": "Railway CLI",
+  "category": "cloud",
+  "docs": "https://docs.railway.com/cli/telemetry",
+  "detect": {
+    "bins": [
+      "railway"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "RAILWAY_NO_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

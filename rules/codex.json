@@ -1,0 +1,31 @@
+{
+  "id": "codex",
+  "name": "Codex CLI",
+  "category": "ai",
+  "docs": "https://learn.chatgpt.com/docs/config-file/config-advanced.md",
+  "detect": {
+    "bins": [
+      "codex"
+    ],
+    "paths": [
+      "${CODEX_HOME:-~/.codex}/config.toml"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage and health metrics",
+      "options": [
+        {
+          "file": "${CODEX_HOME:-~/.codex}/config.toml",
+          "format": "toml",
+          "key": [
+            "analytics",
+            "enabled"
+          ],
+          "value": false
+        }
+      ]
+    }
+  ]
+}

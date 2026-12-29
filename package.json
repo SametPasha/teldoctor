@@ -1,0 +1,36 @@
+{
+  "name": "teldoctor",
+  "version": "0.1.0",
+  "description": "Find developer tools on your machine that phone home, turn telemetry off in one command, and undo it just as easily.",
+  "type": "module",
+  "bin": {
+    "teldoctor": "bin/teldoctor.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "rules"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/teldoctor.js"
+  },
+  "keywords": [
+    "telemetry",
+    "privacy",
+    "opt-out",
+    "do-not-track",
+    "cli",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SametPasha/teldoctor.git"
+  },
+  "bugs": "https://github.com/SametPasha/teldoctor/issues",
+  "homepage": "https://github.com/SametPasha/teldoctor#readme"
+}

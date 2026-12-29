@@ -1,0 +1,27 @@
+{
+  "id": "expo",
+  "name": "Expo CLI",
+  "category": "web",
+  "docs": "https://docs.expo.dev/more/expo-cli/#telemetry",
+  "detect": {
+    "bins": [
+      "expo"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "EXPO_NO_TELEMETRY",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ]
+}

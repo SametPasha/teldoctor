@@ -1,0 +1,28 @@
+{
+  "id": "angular",
+  "name": "Angular CLI",
+  "category": "web",
+  "docs": "https://angular.dev/cli/analytics",
+  "detect": {
+    "bins": [
+      "ng"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "NG_CLI_ANALYTICS",
+          "value": "false",
+          "accept": [
+            "false"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "ng analytics disable --global",
+  "note": "Angular asks before it starts collecting."
+}

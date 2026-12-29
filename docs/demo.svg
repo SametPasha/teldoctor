@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 630" width="880" height="630" role="img" aria-label="Terminal session: scan, fix and rollback">
+<rect width="880" height="630" rx="10" fill="#0d1117"/>
+<circle cx="24" cy="22" r="6" fill="#ff5f56"/><circle cx="44" cy="22" r="6" fill="#ffbd2e"/><circle cx="64" cy="22" r="6" fill="#27c93f"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="13.5">
+<text x="22" y="62" xml:space="preserve"><tspan fill="#7ee787">$</tspan><tspan fill="#c9d1d9"> </tspan><tspan fill="#ffffff" font-weight="600">teldoctor scan</tspan></text>
+<text x="22" y="82" xml:space="preserve"><tspan fill="#c9d1d9">  Claude Code   </tspan><tspan fill="#ff7b72">ON          </tspan><tspan fill="#8b949e">usage metrics, error reports</tspan></text>
+<text x="22" y="102" xml:space="preserve"><tspan fill="#c9d1d9">  Codex CLI     </tspan><tspan fill="#ff7b72">ON          </tspan><tspan fill="#8b949e">usage and health metrics</tspan></text>
+<text x="22" y="122" xml:space="preserve"><tspan fill="#c9d1d9">  .NET SDK      </tspan><tspan fill="#ff7b72">ON          </tspan><tspan fill="#8b949e">usage data</tspan></text>
+<text x="22" y="142" xml:space="preserve"><tspan fill="#c9d1d9">  Terraform     </tspan><tspan fill="#ff7b72">ON          </tspan><tspan fill="#8b949e">version and security checks</tspan></text>
+<text x="22" y="162" xml:space="preserve"><tspan fill="#c9d1d9">  VS Code       </tspan><tspan fill="#ff7b72">ON          </tspan><tspan fill="#8b949e">usage, error and crash data</tspan></text>
+<text x="22" y="182" xml:space="preserve"><tspan fill="#c9d1d9">  GitHub CLI    </tspan><tspan fill="#e3b341">ON?         </tspan><tspan fill="#8b949e">usage data</tspan></text>
+<text x="22" y="202" xml:space="preserve"><tspan fill="#c9d1d9">  Next.js       </tspan><tspan fill="#e3b341">ON?         </tspan><tspan fill="#8b949e">usage data</tspan></text>
+<text x="22" y="222" xml:space="preserve"><tspan fill="#c9d1d9">  Vercel CLI    </tspan><tspan fill="#e3b341">ON?         </tspan><tspan fill="#8b949e">usage data</tspan></text>
+<text x="22" y="242" xml:space="preserve"><tspan fill="#c9d1d9">  Homebrew      </tspan><tspan fill="#7ee787">OFF         </tspan><tspan fill="#8b949e">HOMEBREW_NO_ANALYTICS</tspan></text>
+<text x="22" y="262" xml:space="preserve"><tspan fill="#c9d1d9">  Go toolchain  </tspan><tspan fill="#7ee787">OFF         </tspan><tspan fill="#8b949e">off by default</tspan></text>
+<text x="22" y="282" xml:space="preserve"></text>
+<text x="22" y="302" xml:space="preserve"><tspan fill="#8b949e">ON?   No opt-out found, but the tool may remember one in its own storage.</tspan></text>
+<text x="22" y="322" xml:space="preserve"><tspan fill="#ffffff" font-weight="600">8 of 10</tspan><tspan fill="#c9d1d9"> installed tools are not opted out. Run: teldoctor fix</tspan></text>
+<text x="22" y="342" xml:space="preserve"></text>
+<text x="22" y="362" xml:space="preserve"><tspan fill="#7ee787">$</tspan><tspan fill="#c9d1d9"> </tspan><tspan fill="#ffffff" font-weight="600">teldoctor fix</tspan></text>
+<text x="22" y="382" xml:space="preserve"><tspan fill="#7ee787">Done.</tspan><tspan fill="#c9d1d9"> Backup: 2026-12-29T07-19-43-046Z-233e</tspan></text>
+<text x="22" y="402" xml:space="preserve"><tspan fill="#c9d1d9">Open a new terminal for the change to take effect.</tspan></text>
+<text x="22" y="422" xml:space="preserve"><tspan fill="#c9d1d9">Undo any time with: teldoctor rollback</tspan></text>
+<text x="22" y="442" xml:space="preserve"></text>
+<text x="22" y="462" xml:space="preserve"><tspan fill="#7ee787">$</tspan><tspan fill="#c9d1d9"> </tspan><tspan fill="#ffffff" font-weight="600">teldoctor rollback</tspan></text>
+<text x="22" y="482" xml:space="preserve"><tspan fill="#c9d1d9">2026-12-29T07-19-43-046Z-233e  </tspan><tspan fill="#8b949e">claude-code, codex, dotnet, github-cli, next, terraform, vercel, vscode</tspan></text>
+<text x="22" y="502" xml:space="preserve"><tspan fill="#c9d1d9">  restored  ~/.zshrc</tspan></text>
+<text x="22" y="522" xml:space="preserve"><tspan fill="#c9d1d9">  removed   ~/.teldoctor/env.sh</tspan><tspan fill="#8b949e"> (teldoctor had created it)</tspan></text>
+<text x="22" y="542" xml:space="preserve"><tspan fill="#c9d1d9">  restored  ~/.config/Code/User/settings.json</tspan></text>
+<text x="22" y="562" xml:space="preserve"><tspan fill="#c9d1d9">  restored  ~/.codex/config.toml</tspan></text>
+<text x="22" y="582" xml:space="preserve"><tspan fill="#c9d1d9">  restored  ~/.claude/settings.json</tspan></text>
+<text x="22" y="602" xml:space="preserve"><tspan fill="#c9d1d9">Restored. Open a new terminal to drop the old variables.</tspan></text>
+</g></svg>

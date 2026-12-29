@@ -1,0 +1,36 @@
+{
+  "id": "turbo",
+  "name": "Turborepo",
+  "category": "web",
+  "docs": "https://turborepo.dev/docs/telemetry",
+  "detect": {
+    "bins": [
+      "turbo"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "TURBO_TELEMETRY_DISABLED",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "turbo telemetry disable"
+}

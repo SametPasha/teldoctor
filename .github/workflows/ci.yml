@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [18, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      # The unit tests fake the Windows registry. This runs against the real one.
+      - name: Fix and roll back on a real Windows user profile
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $read = { [Environment]::GetEnvironmentVariable('DOTNET_CLI_TELEMETRY_OPTOUT', 'User') }
+          $env:DOTNET_CLI_TELEMETRY_OPTOUT = $null
+          $before = & $read
+          node bin/teldoctor.js fix dotnet -y
+          if ((& $read) -ne '1') { throw 'fix did not set the variable' }
+          node bin/teldoctor.js rollback -y
+          if ((& $read) -ne $before) { throw 'rollback did not restore the variable' }

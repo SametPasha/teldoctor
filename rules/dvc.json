@@ -1,0 +1,28 @@
+{
+  "id": "dvc",
+  "name": "DVC",
+  "category": "data",
+  "docs": "https://doc.dvc.org/user-guide/analytics",
+  "detect": {
+    "bins": [
+      "dvc"
+    ]
+  },
+  "controls": [
+    {
+      "id": "usage",
+      "label": "Usage data",
+      "options": [
+        {
+          "env": "DVC_NO_ANALYTICS",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    }
+  ],
+  "savedState": "dvc config core.analytics false --global"
+}
