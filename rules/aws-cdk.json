@@ -20,6 +20,15 @@
             "1",
             "true"
           ]
+        },
+        {
+          "file": "~/.cdk.json",
+          "format": "json",
+          "key": [
+            "context",
+            "cli-telemetry"
+          ],
+          "value": false
         }
       ]
     }

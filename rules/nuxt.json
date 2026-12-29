@@ -21,9 +21,17 @@
             "1",
             "true"
           ]
+        },
+        {
+          "env": "DO_NOT_TRACK",
+          "value": "1",
+          "accept": [
+            "1",
+            "true"
+          ]
         }
       ]
     }
   ],
-  "savedState": "npx nuxt telemetry disable"
+  "savedState": "npx @nuxt/telemetry disable --global"
 }

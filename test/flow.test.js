@@ -69,6 +69,19 @@ test('scan understands environment variables and their precedence', () => {
   assert.equal(s({ NEXT_TELEMETRY_DISABLED: '1' }).status('next'), 'off');
 });
 
+test('opt-in tools count as off unless the user turned them on', () => {
+  assert.equal(sandbox({ bins: ['ng'] }).status('angular'), 'default-off');
+  assert.equal(sandbox({ bins: ['ng'], env: { NG_CLI_ANALYTICS: 'true' } }).status('angular'), 'on');
+});
+
+test('opt-outs match what the vendors document', () => {
+  // Supabase only accepts exactly 1.
+  assert.equal(sandbox({ bins: ['supabase'], env: { DO_NOT_TRACK: 'true' } }).status('supabase'), 'on');
+  assert.equal(sandbox({ bins: ['nuxt'], env: { DO_NOT_TRACK: '1' } }).status('nuxt'), 'off');
+  assert.equal(sandbox({ bins: ['sam'], env: { SAM_CLI_TELEMETRY: 'false' } }).status('aws-sam'), 'off');
+  assert.equal(sandbox({ bins: ['cdk'], files: { '.cdk.json': '{"context":{"cli-telemetry":false}}' } }).status('aws-cdk'), 'off');
+});
+
 test('fix then rollback restores every byte', async () => {
   const files = {
     '.codex/config.toml': 'model = "x"\n[analytics]\nenabled = true # keep\n',
