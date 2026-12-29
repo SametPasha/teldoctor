@@ -40,3 +40,9 @@ node bin/teldoctor.js fix --dry-run
 ```
 
 Please keep the project free of dependencies, network requests and calls to the tools it detects.
+
+## Release (maintainers)
+
+1. Update the version in `package.json` and `CHANGELOG.md`, and merge to `main`.
+2. Run the [Release workflow](https://github.com/SametPasha/teldoctor/actions/workflows/release.yml). It tests the code and sends the package to npm for review.
+3. Approve it under Staged Packages on npmjs.com. Nobody can install the version before that.
