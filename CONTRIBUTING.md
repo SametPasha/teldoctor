@@ -27,6 +27,7 @@ Create `rules/<id>.json`:
 - `firstSetWins: true`: the first option that is set decides, as in GitHub CLI.
 - `savedState`: the tool's own opt-out command, if it stores the choice somewhere we do not read.
 - `defaultOff: true`: nothing is sent unless the user agreed.
+- `unaffected`: npm package versions without telemetry. `{ "package": "yarn", "belowMajor": 2 }` reads the installed version from its `package.json`. With `unlessProjectFile`, the exception is dropped in projects that contain that file. See `rules/yarn.json`.
 - `sideEffect`: anything useful the user loses. Please do not leave this out.
 
 For a settings file, use `file`, `format` (`json` or `toml`), `key` and `value`. See `rules/vscode.json` and `rules/codex.json`. If the opt-out has no environment variable or settings key, open an issue instead.

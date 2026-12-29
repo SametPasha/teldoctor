@@ -197,6 +197,7 @@ function printTable(results, ui) {
 
 function reason(r) {
   if (!r.installed) return 'not installed';
+  if (r.unaffected) return `version ${r.unaffected} has no telemetry`;
   if (r.status === 'default-off') return 'off by default';
   const missing = r.controls.filter((c) => !['off', 'pending'].includes(c.state));
   if (!missing.length) return [...new Set(r.controls.map((c) => path.basename(c.source)))].join(', ');

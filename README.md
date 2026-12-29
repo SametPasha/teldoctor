@@ -33,7 +33,7 @@ Needs Node.js 18 or newer. There are no dependencies and no build step: the code
 | `ON` | No opt-out found, or telemetry is explicitly enabled |
 | `ON?` | No opt-out found, but the tool can remember one in its own storage, which teldoctor does not read |
 | `OFF*` | Opted out; takes effect in new terminals |
-| `OFF` | Opted out, or off by default |
+| `OFF` | Opted out, off by default, or a version without telemetry |
 | `UNREADABLE` | The settings file could not be parsed |
 
 `ON` describes your settings. It is not proof that data was sent: a tool may skip telemetry for your version, plan or region.

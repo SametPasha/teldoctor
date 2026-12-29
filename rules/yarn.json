@@ -24,6 +24,11 @@
       ]
     }
   ],
-  "note": "Yarn 1.x is not affected.",
+  "unaffected": {
+    "package": "yarn",
+    "belowMajor": 2,
+    "unlessProjectFile": ".yarnrc.yml"
+  },
+  "note": "Yarn 1.x has no telemetry, but it runs the newer version that a project pins in .yarnrc.yml.",
   "savedState": "yarn config set --home enableTelemetry 0"
 }

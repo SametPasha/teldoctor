@@ -60,7 +60,8 @@ function planShell(vars, ctx) {
   const merged = parseEnvFile(before ?? '');
   const edits = [...vars].map(([name, value]) => ({ name, value, before: merged[name] ?? null }));
   Object.assign(merged, Object.fromEntries(vars));
-  const out = [{ type: 'file', kind: 'env', path: envFile, before, after: renderEnvFile(merged, shell), edits }];
+  const after = renderEnvFile(merged, shell);
+  const out = after === before ? [] : [{ type: 'file', kind: 'env', path: envFile, before, after, edits }];
 
   if (rcFile) {
     const rc = read(rcFile);

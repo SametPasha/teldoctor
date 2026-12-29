@@ -11,6 +11,12 @@ export function detectShell(ctx) {
   return ['bash', 'zsh', 'fish'].includes(name) ? name : 'sh';
 }
 
+/** Terminal.app opens login shells: they skip .bashrc and read only the first of these that exists. */
+function bashLoginFile(ctx) {
+  const files = ['.bash_profile', '.bash_login', '.profile'].map((f) => path.join(ctx.home, f));
+  return files.find((f) => fs.existsSync(f)) ?? files[0];
+}
+
 /** envFile holds the variables; rcFile (if any) loads it. */
 export function shellFiles(shell, ctx) {
   if (shell === 'fish') {
@@ -20,8 +26,7 @@ export function shellFiles(shell, ctx) {
   const envFile = path.join(ctx.stateDir, 'env.sh');
   const rc = {
     zsh: path.join(ctx.env.ZDOTDIR || ctx.home, '.zshrc'),
-    // Terminal.app opens login shells, and those skip .bashrc.
-    bash: path.join(ctx.home, ctx.platform === 'darwin' ? '.bash_profile' : '.bashrc'),
+    bash: ctx.platform === 'darwin' ? bashLoginFile(ctx) : path.join(ctx.home, '.bashrc'),
     sh: path.join(ctx.home, '.profile'),
   }[shell];
   return { envFile, rcFile: rc };
@@ -75,7 +80,10 @@ export const windowsEnv = {
 export function readPersisted(ctx) {
   try {
     if (ctx.platform === 'win32') return (ctx.windowsEnv ?? windowsEnv).getAll();
-    return parseEnvFile(fs.readFileSync(shellFiles(detectShell(ctx), ctx).envFile, 'utf8'));
+    const { envFile, rcFile } = shellFiles(detectShell(ctx), ctx);
+    // Without our block in the startup file, nothing loads envFile.
+    if (rcFile && !fs.readFileSync(rcFile, 'utf8').includes(BEGIN)) return {};
+    return parseEnvFile(fs.readFileSync(envFile, 'utf8'));
   } catch {
     return {};
   }

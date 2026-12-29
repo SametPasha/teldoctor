@@ -18,6 +18,9 @@ export function validate(rule, file) {
   need(rule.detect?.bins?.length || rule.detect?.paths?.length, '"detect" is empty');
   need(Array.isArray(rule.controls), '"controls" must be a list');
   need(rule.controls.length || rule.defaultOff, 'no controls');
+  if (rule.unaffected) {
+    need(rule.unaffected.package && Number.isInteger(rule.unaffected.belowMajor), '"unaffected" needs "package" and "belowMajor"');
+  }
   for (const control of rule.controls) {
     need(control.id && control.label && control.options?.length, 'incomplete control');
     for (const o of control.options) {
